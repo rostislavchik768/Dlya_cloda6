@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Змейка</title>
+<style>body{margin:0;background:#1d1f22;color:#e8e8e8;font:18px sans-serif;text-align:center;touch-action:none;user-select:none}
+p{margin:16px}canvas{width:min(94vw,70vh);background:#2b2e33;border:2px solid #777}
+button{font-size:18px;padding:10px 24px;margin-top:14px;background:#e8e8e8;color:#1d1f22;border:0;border-radius:4px}</style>
+<p id="s"></p><canvas id="c" width="400" height="400"></canvas><p id="m">Свайпай, чтобы поворачивать</p><button id="b">Заново</button>
+<script>
+const N=20,x=c.getContext('2d');let snake,dir,queue,food,score,over,best=0;
+try{best=+localStorage.getItem('best')||0}catch(e){}
+function place(){const free=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(!snake.some(p=>p[0]==i&&p[1]==j))free.push([i,j]);return free[Math.random()*free.length|0]}
+function reset(){snake=[[10,10],[9,10],[8,10]];dir=[1,0];queue=[];score=0;over=false;food=place();m.textContent='Свайпай, чтобы поворачивать';draw()}
+function turn(d){const l=queue.length?queue[queue.length-1]:dir;if(queue.length<2&&d[0]!=-l[0]&&d[1]!=-l[1]&&(d[0]!=l[0]||d[1]!=l[1]))queue.push(d)}
+function step(){if(over)return;dir=queue.shift()||dir;const h=[snake[0][0]+dir[0],snake[0][1]+dir[1]],eat=food&&h[0]==food[0]&&h[1]==food[1];
+const body=eat?snake:snake.slice(0,-1);
+if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||body.some(p=>p[0]==h[0]&&p[1]==h[1])){over=true;m.textContent='Игра окончена';return}
+snake.unshift(h);if(eat){score++;if(score>best){best=score;try{localStorage.setItem('best',best)}catch(e){}}food=place();if(!food){over=true;m.textContent='Победа'}}else snake.pop();draw()}
+function draw(){x.clearRect(0,0,400,400);if(food){x.fillStyle='#e0533d';x.fillRect(food[0]*20+3,food[1]*20+3,14,14)}
+snake.forEach((p,i)=>{x.fillStyle=i?'#a9adb3':'#fff';x.fillRect(p[0]*20+1,p[1]*20+1,18,18)});s.textContent='Счет: '+score+'   Рекорд: '+best}
+let t;addEventListener('touchstart',e=>t=e.touches[0]);
+addEventListener('touchmove',e=>{if(!t)return;const a=e.touches[0].clientX-t.clientX,d=e.touches[0].clientY-t.clientY;if(Math.max(Math.abs(a),Math.abs(d))<24)return;turn(Math.abs(a)>Math.abs(d)?[Math.sign(a),0]:[0,Math.sign(d)]);t=e.touches[0]});
+addEventListener('keydown',e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k)turn(k)});
+b.onclick=reset;reset();setInterval(step,140);
+</script></html>
